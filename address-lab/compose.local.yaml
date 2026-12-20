@@ -1,0 +1,30 @@
+# Optional overlay for a trusted, separate project. Only mount the files needed to predict.
+services:
+  api:
+    environment:
+      ADDRESSLAB_TRUSTED_PROJECT: /model
+    volumes:
+      - type: bind
+        source: ${ADDRESSLAB_PROJECT:?Set ADDRESSLAB_PROJECT to your trusted project folder}/best_model/classifier.joblib
+        target: /model/best_model/classifier.joblib
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${ADDRESSLAB_PROJECT}/address.py
+        target: /model/address.py
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${ADDRESSLAB_PROJECT}/features.py
+        target: /model/features.py
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${ADDRESSLAB_PROJECT}/reports/confusion_matrix.csv
+        target: /model/reports/confusion_matrix.csv
+        read_only: true
+        bind:
+          create_host_path: false

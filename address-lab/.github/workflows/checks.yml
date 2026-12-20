@@ -1,0 +1,40 @@
+name: Address Lab checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements/*.txt
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip check
+      - run: python -m unittest discover -s tests -v
+
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --wait --wait-timeout 180
+      - name: Check API and dashboard
+        run: |
+          curl -fsS http://127.0.0.1:8501/_stcore/health
+          curl -fsS http://127.0.0.1:8000/health
+          curl -fsS -H "Content-Type: application/json" -d '{"property_address":"Flat 204, Cedar Heights"}' http://127.0.0.1:8000/predict | grep -q '"categories":"flat"'
+          curl -fsS -F "file=@examples/addresses.csv" "http://127.0.0.1:8000/predict/batch?output=labels" -o /tmp/labels.csv
+          test "$(wc -l < /tmp/labels.csv)" -eq 13
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down
