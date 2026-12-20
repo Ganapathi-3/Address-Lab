@@ -1,7 +1,7 @@
 # Address Lab
 
 A property type classifier for messy address text. Enter one address to see what drove the prediction, or upload a CSV and review the rows where the model was least certain.
-https://address-lab.aganapathigopal.workers.dev/
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Launch_App-087566?style=for-the-badge)](https://address-lab.aganapathigopal.workers.dev/)
 
 **Python 3.12 · scikit-learn · FastAPI · Streamlit · Docker Compose**
 
